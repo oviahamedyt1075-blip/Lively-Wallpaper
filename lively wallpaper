@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nitec - Premium Product Showcase</title>
+    <!-- 1. Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Load Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <!-- 3. Load Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- 4. Load React, ReactDOM, and Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- 5. All Custom CSS from your index.html -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #111827; /* bg-gray-900 */
+        }
+        
+        #root {
+            min-height: 100vh;
+        }
+
+        /* --- ADVANCED CURSOR EFFECTS --- */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(163, 230, 53, 0.8);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease, background-color 0.2s ease, width 0.2s ease, height 0.2s ease;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            left: 0;
+            top: 0;
+        }
+
+        .custom-cursor-follower {
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(163, 230, 53, 0.3), transparent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.3s cubic-bezier(0.75, -0.5, 0, 1.75);
+            transform: translate(-50%, -50%);
+            left: 0;
+            top: 0;
+        }
+
+        body.cursor-hover .custom-cursor {
+            transform: translate(-50%, -50%) scale(1.5);
+            background-color: rgba(163, 230, 53, 0.3);
+        }
+
+        /* --- ANIMATED BACKGROUND PARTICLES --- */
+        .particle-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(163, 230, 53, 0.4), transparent);
+            border-radius: 50%;
+            animation: float-particle linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes float-particle {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) scale(1);
+            }
+        }
+
+        /* --- ADVANCED GLASSMORPHISM --- */
+        .glass-background {
+            background: linear-gradient(135deg, rgba(30, 0, 50, 0.7) 0%, rgba(50, 0, 80, 0.6) 100%);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
+        }
+
+        .glass-background:hover {
+            transform: scale(1.01);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-background::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(163, 230, 53, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+            animation: gradient-shift 20s ease infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(10%, -10%); }
+        }
+
+        .dark-glass-card {
+            background: linear-gradient(135deg, rgba(30, 0, 50, 0.9) 0%, rgba(50, 0, 80, 0.85) 100%);
+            backdrop-filter: blur(15px) saturate(150%);
+            -webkit-backdrop-filter: blur(15px) saturate(150%);
+            border: 1px solid rgba(163, 230, 53, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dark-glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(163, 230, 53, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .dark-glass-card:hover::before {
+            left: 100%;
+        }
+        
+        .sidebar-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1.5rem;
+            padding: 0.75rem;
+        }
+
+        /* --- MAGNETIC BUTTON EFFECT --- */
+        .glass-button {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
+                        background-color 0.3s ease, 
+                        box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .glass-button:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .glass-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(163, 230, 53, 0.3);
+        }
+
+        /* --- ENHANCED CARD INTERACTIONS --- */
+        .interactive-card {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+                        box-shadow 0.4s ease,
+                        border-color 0.4s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .interactive-card:hover {
+            transform: translateY(-8px) rotateX(2deg);
+            box-shadow: 0 20px 60px rgba(163, 230, 53, 0.2), 
+                        0 0 40px rgba(139, 92, 246, 0.15);
+            border-color: rgba(163, 230, 53, 0.3);
+        }
+
+        /* --- PARALLAX EFFECT --- */
+        .parallax-layer {
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* --- ADVANCED PREVIEW CARDS --- */
+        .preview-card {
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        box-shadow 0.4s ease, 
+                        border-color 0.4s ease,
+                        filter 0.3s ease;
+            position: relative;
+            filter: brightness(0.7);
+        }
+
+        .preview-card.active {
+            filter: brightness(1);
+        }
+
+        .preview-card:hover {
+            transform: scale(1.2) translateY(-10px) rotateZ(2deg);
+            z-index: 10;
+            box-shadow: 0 15px 40px rgba(163, 230, 53, 0.4);
+            filter: brightness(1.1);
+        }
+
+        /* --- ENHANCED SLIDER ANIMATIONS --- */
+        @keyframes epic-slide-in {
+            0% {
+                opacity: 0;
+                transform: scale(1.1) translateX(100px) rotateY(15deg);
+                filter: blur(20px) brightness(0.7);
+                clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+            }
+            40% {
+                opacity: 0.7;
+                filter: blur(5px) brightness(0.9);
+            }
+            70% {
+                transform: scale(1.02) translateX(-10px) rotateY(-2deg);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateX(0) rotateY(0deg);
+                filter: blur(0) brightness(1);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+        }
+
+        @keyframes epic-slide-out {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateX(0) rotateY(0deg);
+                filter: blur(0) brightness(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.9) translateX(-100px) rotateY(-15deg);
+                filter: blur(20px) brightness(0.7);
+                clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+            }
+        }
+
+        .img-slide-in {
+            z-index: 5;
+            animation: epic-slide-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .img-slide-out {
+            z-index: 4;
+            animation: epic-slide-out 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .hero-image-container > img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- TEXT GRADIENT ANIMATION --- */
+        .gradient-text {
+            background: linear-gradient(90deg, #a3e635, #8b5cf6, #a3e635);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-flow 3s linear infinite;
+        }
+
+        @keyframes gradient-flow {
+            to { background-position: 200% center; }
+        }
+
+        /* --- PROGRESS BAR --- */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #a3e635, #8b5cf6);
+            transition: width 0.1s linear;
+        }
+
+        /* --- BADGE PULSE --- */
+        @keyframes badge-pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(163, 230, 53, 0);
+            }
+        }
+
+        .pulse-badge {
+            animation: badge-pulse 2s infinite;
+        }
+
+        /* --- SMOOTH SCROLL --- */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* --- STAT COUNTER ANIMATION --- */
+        @keyframes count-up {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .stat-number {
+            animation: count-up 0.6s ease forwards;
+        }
+
+        /* --- RESPONSIVE ADJUSTMENTS --- */
+        @media (max-width: 768px) {
+            .custom-cursor,
+            .custom-cursor-follower {
+                display: none;
+            }
+        }
+
+        /* --- CATEGORY WIDGETS STYLES --- */
+        .widget-section .gradient-text, .wallpaper-grid-section .gradient-text, .new-section-h2 {
+            background: linear-gradient(90deg,#a3e635,#8b5cf6,#ec4899,#22c55e,#3b82f6);
+            background-size: 400% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: categoryGradient 4s linear infinite;
+        }
+        @keyframes categoryGradient {
+            to { background-position: 400% center; }
+        }
+        @keyframes widgetIn {
+            from { opacity: 0; filter: blur(24px) brightness(.85); transform: scale(0.97);}
+            65% { filter: blur(7px);}
+            to { opacity: 1; filter: blur(0) brightness(1); transform: scale(1);}
+        }
+        .animated-widget .icon-parallax {
+            transition: transform .5s cubic-bezier(.5,-0.3,.5,1.3);  
+        }
+        .animated-widget:hover .icon-parallax,
+        .animated-widget:focus .icon-parallax {
+            transform: translateY(-12px) scale(1.19) rotate(-7deg);
+        }
+        @media(prefers-reduced-motion:reduce){
+            .widget-section .gradient-text,.animated-widget { animation:none!important;}
+        }
+        .widget-section .font-display {
+            font-family: 'Inter',sans-serif;
+        }
+
+        /* --- FILTER SECTION STYLES --- */
+        .filter-btn, .sort-btn {
+            background: rgba(30,0,50,0.50);
+            backdrop-filter: blur(8px);
+            border: 2px solid transparent;
+            transition: all .28s cubic-bezier(.7,-0.2,.20,1.05);
+            font-family: 'Inter',sans-serif;
+            color: #d1d5db; /* Default text color */
+        }
+        .filter-btn.active, .sort-btn.active {
+            background: rgba(163,230,53,0.21);
+            border-color: #a3e635;
+            color: #fff;
+            box-shadow: 0 0 12px 4px #a3e63530;
+            transform: scale(1.08) translateY(-2px);
+        }
+        .filter-btn:hover, .sort-btn:hover, #back-to-modes:hover {
+            background: rgba(139,92,246,0.16);
+            box-shadow: 0 0 0 3px #8b5cf643;
+            color: #fff;
+            border-color: #8b5cf6;
+            transform: scale(1.05);
+        }
+        .filter-btn:focus, .sort-btn:focus, #back-to-modes:focus {
+            outline: none;
+            border-color: #22c55e;
+            background: rgba(34,197,94,0.13);
+        }
+        #back-to-modes {
+            transition: all 0.30s cubic-bezier(.4,1.8,.7,1.1),color .3s;
+        }
+        @media(prefers-reduced-motion:reduce){
+            .filter-btn,.sort-btn { transition: none !important; animation: none !important;}
+        }
+
+        /* --- NEW WALLPAPER GRID CARD STYLES --- */
+        .card-container {
+            perspective: 1000px;
+        }
+
+        .wallpaper-card {
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.45s, border 0.45s;
+            transform-style: preserve-3d;
+            border: 2px solid transparent;
+        }
+        
+        .wallpaper-card video {
+            pointer-events: none;
+        }
+        
+        .wallpaper-card.favorited {
+            border-color: #ef4444;
+            animation: pulseBorder 1.35s cubic-bezier(.39,.92,.56,1.08) alternate infinite;
+        }
+        @keyframes pulseBorder {
+            from { box-shadow: 0 0 18px 4px #ef4444a0; }
+            to { box-shadow: 0 0 32px 7px #ef4444c0; }
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: scale(0.1);
+            opacity: 0.8;
+            background: linear-gradient(90deg, #a3e635 0%, #8b5cf6 100%);
+            animation: rippleAnim 0.45s ease-out;
+        }
+        @keyframes rippleAnim {
+            to {
+                opacity: 0;
+                transform: scale(2);
+            }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .favorited-anim {
+            animation: pop 0.3s ease-out;
+        }
+
+        .favorite-btn.favorited svg {
+            fill: #ef4444; /* red-500 */
+            stroke: #ef4444;
+        }
+        
+        /* --- NEW SECTIONS STYLES --- */
+        .top-wallpaper-card {
+            aspect-ratio: 16 / 9;
+            border-radius: 1rem;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid rgba(120, 80, 220, 0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .top-wallpaper-card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 10px 20px rgba(163, 230, 53, 0.2);
+            border-color: #a3e635;
+        }
+
+        .collection-btn {
+            background: linear-gradient(135deg, rgba(30, 0, 50, 0.9) 0%, rgba(50, 0, 80, 0.85) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(163, 230, 53, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .collection-btn:hover {
+            transform: translateY(-5px);
+            background: linear-gradient(135deg, rgba(50, 0, 80, 0.9) 0%, rgba(70, 0, 100, 0.85) 100%);
+            border-color: #a3e635;
+            box-shadow: 0 10px 20px rgba(163, 230, 53, 0.15);
+        }
+
+        /* --- PAGINATION STYLES --- */
+        #pagination-controls {
+            background-color: #313454;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .pagination-btn {
+            font-family: 'Press Start 2P', cursive;
+            color: white;
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .pagination-btn:hover:not(:disabled) {
+            color: #a3e635;
+        }
+        .pagination-btn:disabled {
+            color: #4a4e69;
+            cursor: not-allowed;
+        }
+        #page-indicator {
+             font-family: 'Press Start 2P', cursive;
+             font-size: 0.9rem;
+        }
+        
+        /* --- TOAST STYLES --- */
+        :root {
+            --neon-color: 0, 191, 255; /* RGB for light blue neon */
+            --transition-speed: 0.5s; 
+            --transition-easing: cubic-bezier(0.2, 0.8, 0.2, 1.2); /* Custom springy ease */
+        }
+        
+        /* Keyframes for the Neon Pulse and Lift */
+        @keyframes active-lift {
+            0%, 100% { 
+                transform: translateY(0) scale(1) translateZ(0); 
+                box-shadow: 0 0 15px rgba(var(--neon-color), 0.5), 0 10px 30px rgba(0, 0, 0, 0.5); 
+            }
+            50% { 
+                transform: translateY(-3px) scale(1.005) translateZ(0); 
+                box-shadow: 0 0 25px rgba(var(--neon-color), 0.7), 0 15px 40px rgba(0, 0, 0, 0.7); 
+            }
+        }
+        
+        .toast-wrapper {
+            perspective: 1500px;
+            height: 100px; 
+            z-index: 10; 
+        }
+
+        .toast-item {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateY(20px) scale(0.9);
+            transition: all var(--transition-speed) var(--transition-easing); 
+            will-change: transform, opacity, filter, box-shadow;
+            backface-visibility: hidden;
+
+            /* Glassmorphism Styles */
+            background: rgba(30, 41, 59, 0.2); /* Semi-transparent slate-800 */
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            color: #E2E8F0; /* Light text for contrast */
+        }
+        
+        .toast-item * {
+            pointer-events: none; /* Prevents text selection/inner element interaction during swipe */
+        }
+        
+        /* State 1: The main, visible toast */
+        .toast-item.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0px);
+            z-index: 40;
+            animation: active-lift 4s ease-in-out infinite; 
+        }
+
+        /* State 2: The toast directly behind the main one */
+        .toast-item.next {
+            opacity: 1;
+            transform: translateY(-10px) scale(0.97);
+            filter: blur(0px);
+            z-index: 30;
+        }
+
+        /* State 3: The third toast in the stack */
+        .toast-item.upcoming {
+            opacity: 1;
+            transform: translateY(-20px) scale(0.94);
+            filter: blur(0px);
+            z-index: 20;
+        }
+
+        /* State 4: A temporary class for the toast that is animating out */
+        .toast-item.exiting {
+            opacity: 0;
+            transform: translateY(-40px) scale(1.05);
+            filter: blur(4px); 
+            z-index: 50;
+            transition: all 0.4s ease-out; 
+        }
+        
+        .nav-btn {
+            /* Adjusted size for a prominent, round button */
+            width: 3rem; /* 48px */
+            height: 3rem; /* 48px */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            color: white;
+            transition: all 0.3s;
+            background-color: rgba(30, 41, 59, 0.6); 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 10px rgba(var(--neon-color), 0.2);
+            pointer-events: auto; /* IMPORTANT: Re-enable clicks for the buttons */
+        }
+        .nav-btn:hover {
+            background-color: #2563eb; /* bg-blue-600 */
+            box-shadow: 0 0 20px rgba(var(--neon-color), 0.8);
+        }
+
+        /* --- FOOTER STYLES --- */
+        .footer-tag {
+            transition: all 0.3s ease;
+            background: rgba(30,0,50,0.50);
+            backdrop-filter: blur(8px);
+        }
+        .footer-tag:hover {
+            background: rgba(163,230,53,0.21);
+            border-color: #a3e635;
+            color: #fff;
+            transform: scale(1.08) translateY(-2px);
+            box-shadow: 0 0 12px 4px #a3e63530;
+        }
+        .social-icon {
+            transition: all 0.3s ease;
+            color: #9ca3af;
+        }
+        .social-icon:hover {
+            color: #a3e635;
+            transform: scale(1.2) rotate(-10deg);
+        }
+        #back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(163, 230, 53, 0.8) 0%, rgba(139, 92, 246, 0.8) 100%);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 32px rgba(163, 230, 53, 0.3);
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+        #back-to-top.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #back-to-top:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 12px 40px rgba(163, 230, 53, 0.5);
+        }
+        #back-to-top svg {
+            transition: transform 0.3s ease;
+        }
+        #back-to-top:hover svg {
+            transform: translateY(-2px);
+        }
+        
+        /* --- CATEGORY PILL STYLES --- */
+        .category-pill {
+            position: relative;
+            overflow: hidden;
+            padding: 1rem;
+            border-radius: 1rem;
+            font-weight: 800;
+            font-size: 0.875rem;
+            color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all .3s cubic-bezier(.7,-0.2,.20,1.05);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            text-align: center;
+            min-height: 80px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+        .category-pill::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.8) 100%);
+            transition: all 0.3s ease;
+            border-radius: inherit;
+        }
+        .category-pill:hover {
+            transform: scale(1.05);
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px #8b5cf643;
+        }
+        .category-pill:hover::before {
+            background: linear-gradient(180deg, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.9) 100%);
+        }
+
+        .category-pill.selected {
+            border-color: #a3e635;
+            box-shadow: 0 0 12px 4px #a3e63530;
+            transform: scale(1.08);
+        }
+        .category-pill.selected::before {
+             background: linear-gradient(180deg, rgba(163,230,53,0.1) 0%, rgba(0,0,0,0.8) 100%);
+        }
+        .category-pill-text {
+            z-index: 1;
+            position: relative;
+            padding-bottom: 0.25rem;
+        }
+        .pill-ripple {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, rgba(163,230,53,0.5) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: pill-ripple-anim 0.5s ease-out;
+            pointer-events: none;
+        }
+        @keyframes pill-ripple-anim {
+            to {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* --- [NEW] NEON GLASS BUTTON STYLES --- */
+        @keyframes neon-border-pulse {
+            0%, 100% {
+                box-shadow: 0 0 2px var(--neon-border-color), 0 0 5px var(--neon-border-color), inset 0 0 2px var(--neon-border-color);
+                border-color: var(--neon-border-color);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 5px var(--neon-border-color-light), 0 0 15px var(--neon-border-color-light), inset 0 0 5px var(--neon-border-color-light);
+                border-color: var(--neon-border-color-light);
+                transform: scale(1.03);
+            }
+        }
+
+        .neon-glass-btn {
+            background: rgba(30, 0, 50, 0.4);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid;
+            border-radius: 0.75rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem; /* Adjusted for longer text */
+            text-shadow: 0 0 5px var(--neon-border-color);
+            transition: all 0.3s ease;
+            animation: neon-border-pulse 3s infinite linear;
+            animation-delay: calc(var(--btn-index) * 0.15s); /* Stagger animation */
+            cursor: pointer;
+            padding: 0.75rem 0.5rem; /* Adjusted padding */
+            text-align: center;
+        }
+
+        .neon-glass-btn:hover {
+            background: rgba(50, 20, 80, 0.6);
+            color: var(--neon-border-color-light);
+            /* Pause animation on hover and make it glow brighter */
+            animation-play-state: paused;
+            box-shadow: 0 0 8px var(--neon-border-color-light), 0 0 20px var(--neon-border-color-light), inset 0 0 8px var(--neon-border-color-light);
+            border-color: var(--neon-border-color-light);
+            transform: scale(1.05) !important; /* Override pulse scale */
+        }
+
+        /* --- SIDE MENU STYLES --- */
+        .side-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .side-menu-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(30, 0, 50, 0.8) 0%, rgba(50, 0, 80, 0.75) 100%);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border-right: 1px solid rgba(163, 230, 53, 0.2);
+            z-index: 1001;
+            padding: 2rem;
+            transform: translateX(-100%);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .side-menu.open {
+            transform: translateX(0);
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            color: #d1d5db; /* text-gray-300 */
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(163, 230, 53, 0.15), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .menu-item:hover::before {
+             left: 100%;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(163, 230, 53, 0.1);
+            color: #ffffff;
+            transform: translateX(5px);
+        }
+
+        /* --- NAV MENU STYLES --- */
+        .nav-menu-container {
+            max-width: 0;
+            overflow: hidden;
+            transition: max-width 0.6s cubic-bezier(0.4, 0, 0.2, 1), padding 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 0;
+            white-space: nowrap;
+        }
+
+        .nav-menu-container.open {
+            max-width: 240px; /* Adjust as needed */
+            padding: 1rem; /* p-4 */
+        }
+        
+        .nav-menu-content {
+            opacity: 0;
+            transition: opacity 0.3s ease 0.3s; /* Delay opacity transition */
+        }
+        .nav-menu-container.open .nav-menu-content {
+            opacity: 1;
+        }
+
+        .nav-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem; /* p-3 */
+            border-radius: 0.75rem; /* rounded-xl */
+            color: #d1d5db; /* text-gray-300 */
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+        }
+
+        .nav-menu-item:hover {
+            background-color: rgba(163, 230, 53, 0.1);
+            color: #ffffff;
+            transform: translateX(5px);
+        }
+        
+        /* --- VERTICAL NAV BAR STYLES --- */
+        .vertical-nav-bar {
+            padding: 1rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.25rem;
+            height: -webkit-fit-content;
+            height: -moz-fit-content;
+            height: fit-content;
+        }
+
+        .vert-nav-btn {
+            position: relative;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #9ca3af;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .vert-nav-btn:hover {
+            background-color: rgba(163, 230, 53, 0.2);
+            color: #a3e635;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(163, 230, 53, 0.3);
+        }
+
+        .vert-nav-btn .tooltip {
+            position: absolute;
+            left: calc(100% + 10px); /* A little space from the button */
+            top: 50%;
+            transform: translateY(-50%) translateX(5px) scale(0.95); /* Start slightly to the right and smaller */
+            background-color: #111827;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); /* Faster transition */
+            z-index: 1100;
+            border: 1px solid rgba(163, 230, 53, 0.3);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            transform-origin: left center; /* Scale from the left */
+        }
+
+        .vert-nav-btn:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(-50%) translateX(0) scale(1); /* End at normal size */
+        }
+    </style>
+</head>
+<body class="bg-gray-900">
+    <!-- This is where your React app will be mounted -->
+    <div id="root"></div>
+
+    <!-- 6. All React/JS code, combined and transpiled by Babel -->
+    <script type="text/babel">
+        // Make React hooks available
+        const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+        // --- From constants.ts ---
+        const HERO_PRODUCTS = [
+            { url: "https://images.unsplash.com/photo-1618556450994-a6a128ef0d9d?w=1200", creator: "Alex Rivera", category: "3D Art", title: "Neon Dreams", desc: "Futuristic 3D render with vibrant colors" },
+            { url: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=1200", creator: "Sarah Chen", category: "Digital Design", title: "Abstract Waves", desc: "Minimalist digital artwork collection" },
+            { url: "https://images.unsplash.com/photo-1618005198919-d3d4b5a-92ead?w=1200", creator: "Mike Johnson", category: "UI/UX", title: "Glass Interface", desc: "Modern glassmorphism UI components" },
+            { url: "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=1200", creator: "Emma Davis", category: "Photography", title: "Urban Lights", desc: "Professional cityscape photography" },
+            { url: "https://images.unsplash.com/photo-1618556450991-2f1af64e8191?w=1200", creator: "Tom Wilson", category: "3D Design", title: "Cosmic Journey", desc: "Space-themed 3D visualization" }
+        ];
+        const BASE_WALLPAPER_DATA = [
+            {img: "https://i.ibb.co/VppzjN6/45a9246f-8007-4eac-9125-9a7769578163.jpg", video: "https://i.imgur.com/g06g3LC.mp4", title:"Luffy Gear 5",creator:"Lively Creation",likes:7500, category: "Anime"},
+            {img: "https://i.ibb.co/YBwV2Lq/5cd1f0dd-65a3-4cfa-8c31-f4627d2e51c4.jpg", video: "https://i.imgur.com/Ok9hG5y.mp4", title:"Zoro One Piece",creator:"Lively Creation",likes:6800, category: "Anime"},
+            {img: "https://i.ibb.co/0RK9TGS/sololevelingmanhwa-sololevelingedit.jpg", video: "https://i.imgur.com/K3a24So.mp4", title:"Solo Leveling",creator:"Lively Creation",likes:6100, category: "Anime"},
+            {img: "https://i.ibb.co/RpQrYWM/GOJO-Wallpaper.jpg", video: "https://i.imgur.com/T0v4YgG.mp4", title: "Gojo Satoru", creator: "Anime Art", likes: 8200, category: "Anime"},
+            {img: "https://i.ibb.co/wFb4YgK/3af71d88-6f40-427e-a3a8-54d73f76593a.jpg", video: "https://i.imgur.com/pVoqj9X.mp4", title: "Cyberpunk Runner", creator: "Future Art", likes: 5500, category: "Games"},
+            {img: "https://i.ibb.co/DDrqVd9/download-1.jpg", video: "https://i.imgur.com/i9IMa5j.mp4", title: "Racing Dreams", creator: "Car Enthusiast", likes: 4800, category: "Cars"},
+            {img: "https://i.ibb.co/s9sH3Cr/download-8.jpg", video: "https://i.imgur.com/E83zQoA.mp4", title: "Misty Mountains", creator: "NatureScapes", likes: 7100, category: "Nature"},
+            {img: "https://i.ibb.co/60gLJXt/Ai-Artwork-2.jpg", video: "https://i.imgur.com/gRN3n9d.mp4", title: "AI Genesis", creator: "Neural Nets", likes: 9300, category: "AI Art"},
+            {img: "https://i.ibb.co/L8N2d6r/tecnology.jpg", video: "https://i.imgur.com/3Qem2D0.mp4", title: "Circuit Board", creator: "TechVisions", likes: 4500, category: "Technology"},
+            {img: "https://i.ibb.co/3kC2k6T/nature.jpg", video: "https://i.imgur.com/sTfw3j0.mp4", title: "Forest Path", creator: "NatureScapes", likes: 6800, category: "Nature"},
+            {img: "https://i.ibb.co/Jq0vLwF/space.jpg", video: "https://i.imgur.com/8O9CQAT.mp4", title: "Nebula", creator: "Cosmic Wonder", likes: 8900, category: "Space"},
+            {img: "https://i.ibb.co/fDYr8W2/music.jpg", video: "https://i.imgur.com/N5eJ15p.mp4", title: "Sound Waves", creator: "AudioVisual", likes: 5200, category: "Music"},
+            {img: "https://i.ibb.co/yQxG8Gk/abstract.jpg", video: "https://i.imgur.com/THTd9ak.mp4", title: "Color Flow", creator: "Abstractify", likes: 6300, category: "Abstract"},
+            {img: "https://i.ibb.co/yczcZr8/GOJO-Wallpaper-1.jpg", video: "https://i.imgur.com/3fLp25A.mp4", title: "Infinite Void", creator: "JJK Fans", likes: 9900, category: "Anime"}
+        ];
+        const TOAST_USERS_1 = [
+            { name: 'Cameron Blake', img: 'https://cdn.prod.website-files.com/67e54dc821f173835d4f236d/67e55fa61c9db5b7f4bd70e5_Frame%20194.jpg', id: '01', borderColor: 'border-blue-500/50' },
+            { name: 'Avery Quinn', img: 'https://cdn.prod.website-files.com/67e54dc821f173835d4f236d/67e55f968fd6bfbb7744837c_Frame%20195.jpg', id: '02', borderColor: 'border-blue-500/50' },
+            { name: 'Alex Carter', img: 'https://cdn.prod.website-files.com/67e54dc821f173835d4f236d/67e55f7da77c2d2ab8b4c6e8_Frame%20197.jpg', id: '03', borderColor: 'border-blue-500/50' },
+        ];
+        const TOAST_USERS_2 = [
+            { name: 'Jordan Casey', img: 'https://cdn.prod.website-files.com/67e54dc821f173835d4f236d/67e55f6ef3f4eb6acbe92603_Frame%20198.jpg', id: '04', borderColor: 'border-pink-500/50' },
+            { name: 'Riley Harper', img: 'https://cdn.prod.website-files.com/67e54dc821f173835d4f236d/67e55f4e20d2bd538b73a36c_Frame%20199.jpg', id: '05', borderColor: 'border-pink-500/50' },
+            { name: 'Cameron Blake', img: 'https://cdn.prod.website-files.com/67e54dc821f173835d4f236d/67e55fa61c9db5b7f4bd70e5_Frame%20194.jpg', id: '01', borderColor: 'border-pink-500/50' },
+        ];
+        const CATEGORIES = [
+            { name: "Abstract", img: "https://i.ibb.co/qMQCdjZx/0e6d0b20-46b1-4db9-87ee-b3438f794def.jpg" },
+            { name: "Minimal", img: "https://i.ibb.co/4nMdZHHN/1abacc0e-9c44-41a5-8eb2-6803a5918108.jpg" },
+            { name: "Animal", img: "https://i.ibb.co/W4dDxxbD/1bd7a6e5-67cb-4245-8405-ce44b81d3afc.jpg" },
+            { name: "Nature", img: "https://i.ibb.co/YmRKgvx/2c65bf01-be15-454e-8c5a-671d825ce494.jpg" },
+            { name: "Architecture", img: "https://i.ibb.co/jkSNrjFq/8a48efb1-498b-46b8-bb82-68c663a3fc19.jpg" },
+            { name: "Plant", img: "https://i.ibb.co/JF5MLZgh/8d8c09b9-d654-4a4b-85fd-270b8acf830d.jpg" },
+            { name: "Art", img: "https://i.ibb.co/tT6sKf2f/9795b49f-692f-4596-b7e7-c6b2031a8a4e.jpg" },
+            { name: "Portrait", img: "https://i.ibb.co/p62DS1RX/d5b047e5-b646-4f0b-8dec-238248437c01.jpg" },
+            { name: "Business", img: "https://i.ibb.co/xSTVSC2N/eeba5269-5e42-47e4-9b54-445e0e527def.jpg" }
+        ];
+        const TOTAL_WALLPAPERS = 900;
+        const WALLPAPER_LOAD_SIZE = 40;
+        const AUTOPLAY_DURATION = 5000;
+
+        // --- From components/Cursor.tsx ---
+        const Cursor = ({ parallaxTargetRef }) => {
+            const [isPointerDevice, setIsPointerDevice] = useState(false);
+            const cursorRef = useRef(null);
+            const followerRef = useRef(null);
+            
+            const mousePos = useRef({ x: 0, y: 0 });
+            const followerPos = useRef({ x: 0, y: 0 });
+            const parallaxPos = useRef({ x: 0, y: 0 });
+            const animationFrameId = useRef(null);
+
+            useEffect(() => {
+                setIsPointerDevice(window.matchMedia('(pointer: fine)').matches);
+
+                const handleMouseMove = (e) => {
+                    mousePos.current = { x: e.clientX, y: e.clientY };
+                };
+
+                window.addEventListener('mousemove', handleMouseMove);
+
+                const loop = () => {
+                    if (cursorRef.current && followerRef.current) {
+                        cursorRef.current.style.transform = `translate(${mousePos.current.x - 10}px, ${mousePos.current.y - 10}px)`;
+                        const LERP_AMOUNT = 0.1;
+                        followerPos.current.x += (mousePos.current.x - followerPos.current.x - 20) * LERP_AMOUNT;
+                        followerPos.current.y += (mousePos.current.y - followerPos.current.y - 20) * LERP_AMOUNT;
+                        followerRef.current.style.transform = `translate(${followerPos.current.x}px, ${followerPos.current.y}px)`;
+                    }
+
+                    if (parallaxTargetRef.current) {
+                        const LERP_AMOUNT = 0.1;
+                        const targetParallaxX = (mousePos.current.x - window.innerWidth / 2) * 0.01;
+                        const targetParallaxY = (mousePos.current.y - window.innerHeight / 2) * 0.01;
+                        parallaxPos.current.x += (targetParallaxX - parallaxPos.current.x) * LERP_AMOUNT;
+                        parallaxPos.current.y += (targetParallaxY - parallaxPos.current.y) * LERP_AMOUNT;
+                        parallaxTargetRef.current.style.transform = `translate(${parallaxPos.current.x.toFixed(2)}px, ${parallaxPos.current.y.toFixed(2)}px)`;
+                    }
+
+                    animationFrameId.current = requestAnimationFrame(loop);
+                };
+                
+                loop();
+
+                return () => {
+                    window.removeEventListener('mousemove', handleMouseMove);
+                    if (animationFrameId.current) {
+                        cancelAnimationFrame(animationFrameId.current);
+                    }
+                };
+            }, [parallaxTargetRef]);
+
+            useEffect(() => {
+                const elements = document.querySelectorAll('button, a, .preview-card, .category-item, .widget-card, .card-container');
+                const addHoverClass = () => document.body.classList.add('cursor-hover');
+                const removeHoverClass = () => document.body.classList.remove('cursor-hover');
+
+                elements.forEach(el => {
+                    el.addEventListener('mouseenter', addHoverClass);
+                    el.addEventListener('mouseleave', removeHoverClass);
+                });
+
+                return () => {
+                    elements.forEach(el => {
+                        el.removeEventListener('mouseenter', addHoverClass);
+                        el.removeEventListener('mouseleave', removeHoverClass);
+                    });
+                };
+            }, []);
+
+            if (!isPointerDevice) {
+                return null;
+            }
+
+            return (
+                <React.Fragment>
+                    <div ref={cursorRef} className="custom-cursor" />
+                    <div ref={followerRef} className="custom-cursor-follower" />
+                </React.Fragment>
+            );
+        };
+
+        // --- From components/ParticleBackground.tsx ---
+        const ParticleBackground = () => {
+            const containerRef = useRef(null);
+
+            useEffect(() => {
+                const container = containerRef.current;
+                if (!container || container.childElementCount > 0) return;
+
+                const fragment = document.createDocumentFragment();
+                for (let i = 0; i < 15; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'particle';
+                    const size = Math.random() * 4 + 2;
+                    p.style.width = `${size}px`;
+                    p.style.height = `${size}px`;
+                    p.style.left = `${Math.random() * 100}%`;
+                    p.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                    p.style.animationDelay = `${Math.random() * 5}s`;
+                    fragment.appendChild(p);
+                }
+                container.appendChild(fragment);
+
+            }, []);
+
+            return <div ref={containerRef} className="particle-container" />;
+        };
+
+        // --- From components/SideMenu.tsx ---
+        const SideMenu = ({ isOpen, onClose }) => {
+            const menuItems = [
+                { icon: 'fa-user-circle', text: 'Profile' },
+                { icon: 'fa-images', text: 'My Collection' },
+                { icon: 'fa-upload', text: 'Upload' },
+                { icon: 'fa-cog', text: 'Settings' },
+                { icon: 'fa-sign-out-alt', text: 'Logout' },
+            ];
+
+            return (
+                <React.Fragment>
+                    <div className={`side-menu-overlay ${isOpen ? 'active' : ''}`} onClick={onClose} />
+                    <aside className={`side-menu ${isOpen ? 'open' : ''}`}>
+                        <div className="flex justify-between items-center mb-10">
+                            <div className="flex items-center gap-3">
+                                <img className="w-12 h-12 rounded-full border-2 border-lime-400" src="https://i.pravatar.cc/48?u=alex" alt="User avatar" />
+                                <div>
+                                    <h2 className="font-bold text-lg text-white">Alex</h2>
+                                    <p className="text-sm text-gray-400">@alex_creative</p>
+                                </div>
+                            </div>
+                            <button onClick={onClose} aria-label="Close menu" className="text-gray-400 hover:text-white transition-colors">
+                                <i className="fas fa-times text-2xl"></i>
+                            </button>
+                        </div>
+                        <nav>
+                            <ul>
+                                {menuItems.map((item, index) => (
+                                    <li key={index}>
+                                        <a href="#" className="menu-item group">
+                                            <i className={`fas ${item.icon} text-xl w-8 text-lime-400 group-hover:text-white transition-colors`}></i>
+                                            <span className="text-lg font-semibold">{item.text}</span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+                    </aside>
+                </React.Fragment>
+            );
+        };
+
+        // --- From components/VerticalNavBar.tsx ---
+        const VerticalNavBar = ({ onToggleNavMenu }) => {
+            const navButtons = [
+                { label: 'Home', icon: 'fa-home' },
+                { label: 'Live Wallpaper', icon: 'fa-play-circle' },
+                { label: 'Random', icon: 'fa-dice' },
+                { label: 'New & Trending', icon: 'fa-fire' },
+                { label: 'My Account / Favorites', icon: 'fa-heart' },
+                { label: 'Collections / Bundles', icon: 'fa-layer-group' },
+                { label: 'FAQ & Help', icon: 'fa-question-circle' },
+                { label: 'Donations / Support Us', icon: 'fa-hand-holding-heart' }
+            ];
+
+            return (
+                <div className="glass-background rounded-[50px] shadow-lg border border-white/10 vertical-nav-bar">
+                    <button onClick={onToggleNavMenu} aria-label="Open Navigation Menu" className="vert-nav-btn bg-gray-800/70 text-white hover:bg-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <span className="tooltip">Menu</span>
+                    </button>
+                    <div className="w-8 h-px bg-white/10"></div>
+                    {navButtons.map(button => (
+                        <button key={button.label} aria-label={button.label} className="vert-nav-btn">
+                            <i className={`fas ${button.icon} text-xl`}></i>
+                            <span className="tooltip">{button.label}</span>
+                        </button>
+                    ))}
+                </div>
+            );
+        };
+
+        // --- From components/NavMenu.tsx ---
+        const NavMenu = ({ isOpen }) => {
+            const navLinks = [
+                { icon: 'fa-home', text: 'Home' },
+                { icon: 'fa-layer-group', text: 'Categories' },
+                { icon: 'fa-fire', text: 'Trending' },
+                { icon: 'fa-star', text: 'Featured' },
+                { icon: 'fa-info-circle', text: 'About' }
+            ];
+
+            return (
+                <div className={`nav-menu-container glass-background rounded-[50px] shadow-lg border border-white/10 ${isOpen ? 'open' : ''}`}>
+                    <div className="nav-menu-content h-full flex flex-col">
+                        <div className="flex items-center gap-3 mb-6 pl-2">
+                            <div className="w-8 h-8 bg-violet-500/50 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg backdrop-blur-sm">
+                                <i className="fas fa-bars"></i>
+                            </div>
+                            <h2 className="text-xl font-bold gradient-text">Menu</h2>
+                        </div>
+                        <nav className="flex-grow">
+                            <ul>
+                                {navLinks.map((link, index) => (
+                                    <li key={index}>
+                                        <a href="#" className="nav-menu-item group">
+                                            <i className={`fas ${link.icon} text-lg w-6 text-center text-violet-400 group-hover:text-lime-400 transition-colors`}></i>
+                                            <span className="font-semibold">{link.text}</span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+                        <div className="border-t border-white/10 pt-4">
+                            <a href="#" className="nav-menu-item group">
+                                <i className="fas fa-cog text-lg w-6 text-center text-violet-400 group-hover:text-lime-400 transition-colors"></i>
+                                <span className="font-semibold">Settings</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- From components/Header.tsx ---
+        const Header = ({ onMenuToggle }) => {
+            return (
+                <div className="bg-violet-900/50 backdrop-blur-lg rounded-[30px] p-4 shadow-inner mb-8 border border-white/10 interactive-card">
+                    <header className="flex flex-wrap items-center justify-between gap-6">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-lime-400 rounded-xl flex items-center justify-center text-gray-900 font-bold text-xl shadow-lg pulse-badge">N</div>
+                            <h1 className="text-2xl font-bold gradient-text">Nitec Studio</h1>
+                        </div>
+                        <div className="relative flex-grow min-w-0 flex-1 max-w-xl">
+                            <input
+                                type="text"
+                                placeholder="Search amazing products..."
+                                className="w-full py-3 pl-6 pr-16 text-white bg-gray-800/80 rounded-full focus:outline-none focus:ring-2 focus:ring-lime-400 shadow-md border border-white/10 placeholder-gray-400 transition-all duration-300 focus:scale-[1.02]"
+                            />
+                            <button aria-label="Search" className="absolute inset-y-0 right-0 flex items-center justify-center w-12 h-12 text-black bg-lime-400 rounded-full m-1.5 transition-transform hover:scale-110">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <button aria-label="View Cart" className="bg-gray-800/70 interactive-card rounded-full w-12 h-12 flex items-center justify-center text-white hover:bg-gray-700 shadow-sm transition-transform hover:scale-110 relative">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                                <span className="absolute -top-1 -right-1 w-5 h-5 bg-lime-400 text-gray-900 rounded-full text-xs flex items-center justify-center font-bold">3</span>
+                            </button>
+                            <button aria-label="View Wishlist" className="bg-gray-800/70 interactive-card rounded-full w-12 h-12 flex items-center justify-center text-red-400 hover:bg-gray-700 shadow-sm transition-transform hover:scale-110">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                </svg>
+                            </button>
+                            <button onClick={onMenuToggle} aria-label="Open User Menu" className="bg-gray-800/70 interactive-card rounded-full w-12 h-12 flex items-center justify-center text-white hover:bg-gray-700 shadow-sm transition-transform hover:scale-110">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                            </button>
+                        </div>
+                    </header>
+                </div>
+            );
+        };
+
+        // --- From components/HeroSlider.tsx ---
+        const HeroSlider = () => {
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [isAnimating, setIsAnimating] = useState(false);
+            const [isAutoplayActive, setIsAutoplayActive] = useState(false);
+            
+            const autoplayIntervalRef = useRef(null);
+            const progressAnimationRef = useRef(null);
+            const progressBarRef = useRef(null);
+            const imageContainerRef = useRef(null);
+
+            const animateProgress = useCallback((startTime) => {
+                const start = startTime || performance.now();
+                const loop = (currentTime) => {
+                    const elapsedTime = currentTime - start;
+                    const progress = (elapsedTime / AUTOPLAY_DURATION) * 100;
+                    if (progressBarRef.current) {
+                        progressBarRef.current.style.width = `${Math.min(progress, 100)}%`;
+                    }
+                    if (progress < 100) {
+                        progressAnimationRef.current = requestAnimationFrame(loop);
+                    }
+                };
+                progressAnimationRef.current = requestAnimationFrame(loop);
+            }, []);
+
+            const resetAutoplayProgress = useCallback(() => {
+                if (progressAnimationRef.current) {
+                    cancelAnimationFrame(progressAnimationRef.current);
+                }
+                if (progressBarRef.current) {
+                    progressBarRef.current.style.transition = 'none';
+                    progressBarRef.current.style.width = '0%';
+                    // eslint-disable-next-line
+                    progressBarRef.current.offsetHeight; // Trigger reflow
+                    progressBarRef.current.style.transition = '';
+                }
+                if (isAutoplayActive) {
+                    animateProgress();
+                }
+            }, [isAutoplayActive, animateProgress]);
+
+            const updateSlider = useCallback((direction) => {
+                if (isAnimating) return;
+                setIsAnimating(true);
+                
+                const nextIndex = (currentIndex + direction + HERO_PRODUCTS.length) % HERO_PRODUCTS.length;
+                
+                if (imageContainerRef.current) {
+                    const oldImage = imageContainerRef.current.querySelector('img:last-child');
+                    const newImage = document.createElement('img');
+                    newImage.src = HERO_PRODUCTS[nextIndex].url;
+                    newImage.alt = HERO_PRODUCTS[nextIndex].title;
+                    newImage.className = 'img-slide-in';
+
+                    if (oldImage) {
+                        oldImage.classList.add('img-slide-out');
+                        oldImage.addEventListener('animationend', () => oldImage.remove(), { once: true });
+                    }
+                    
+                    imageContainerRef.current.appendChild(newImage);
+
+                    newImage.addEventListener('animationend', () => {
+                        newImage.classList.remove('img-slide-in');
+                        setIsAnimating(false);
+                    }, { once: true });
+                }
+                
+                setCurrentIndex(nextIndex);
+                resetAutoplayProgress();
+            }, [currentIndex, isAnimating, resetAutoplayProgress]);
+
+            const stopAutoplay = useCallback(() => {
+                if (autoplayIntervalRef.current) {
+                    clearInterval(autoplayIntervalRef.current);
+                    autoplayIntervalRef.current = null;
+                }
+                if (progressAnimationRef.current) {
+                    cancelAnimationFrame(progressAnimationRef.current);
+                }
+                setIsAutoplayActive(false);
+            }, []);
+            
+            const startAutoplay = useCallback(() => {
+                stopAutoplay();
+                setIsAutoplayActive(true);
+                autoplayIntervalRef.current = window.setInterval(() => {
+                    updateSlider(1);
+                }, AUTOPLAY_DURATION);
+                animateProgress();
+            }, [stopAutoplay, updateSlider, animateProgress]);
+            
+            useEffect(() => {
+                HERO_PRODUCTS.forEach(p => { new Image().src = p.url; });
+                
+                if (imageContainerRef.current) {
+                    const initialImage = document.createElement('img');
+                    initialImage.src = HERO_PRODUCTS[0].url;
+                    initialImage.alt = HERO_PRODUCTS[0].title;
+                    imageContainerRef.current.innerHTML = '';
+                    imageContainerRef.current.appendChild(initialImage);
+                }
+                
+                const autoStartTimeout = setTimeout(startAutoplay, 1500);
+
+                return () => {
+                    clearTimeout(autoStartTimeout);
+                    stopAutoplay();
+                };
+                // eslint-disable-next-line react-hooks/exhaustive-deps
+            }, []);
+
+
+            const handlePreviewClick = (index) => {
+                if (isAnimating || index === currentIndex) return;
+                stopAutoplay();
+                const direction = index > currentIndex ? 1 : -1;
+                // This is a bit of a hack to make updateSlider work correctly with the new index
+                setCurrentIndex(index - direction);
+                updateSlider(direction);
+            };
+
+            const currentProduct = HERO_PRODUCTS[currentIndex];
+
+            return (
+                <React.Fragment>
+                    <div className="relative rounded-3xl shadow-2xl overflow-hidden min-h-[600px] lg:min-h-[700px] p-4 sm:p-8 flex flex-col justify-between interactive-card">
+                        <div ref={imageContainerRef} className="hero-image-container absolute inset-0 -z-10" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent -z-10" />
+                        
+                        <div className="relative z-10 flex justify-between items-start flex-wrap gap-4">
+                            <div className="space-y-2">
+                                <h2 className="text-3xl md:text-4xl font-black text-white drop-shadow-lg">{currentProduct.title}</h2>
+                                <p className="text-gray-300 text-base md:text-lg">{currentProduct.desc}</p>
+                            </div>
+                            <div className="flex gap-2 flex-wrap">
+                                <div className="glass-button bg-white/20 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-md border border-white/30">
+                                    Creator: <span className="text-lime-400">{currentProduct.creator}</span>
+                                </div>
+                                <div className="glass-button bg-white/20 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-md border border-white/30">
+                                    <span className="text-violet-400">{currentProduct.category}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="relative z-10 flex items-end justify-between flex-wrap gap-4">
+                            <div className="flex items-center gap-3">
+                                <button className="group glass-button bg-lime-400 text-gray-900 font-bold rounded-full flex items-center gap-2 px-6 py-3 border border-white/30 shadow-lg hover:bg-lime-500 hover:shadow-lime-400/50">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                    <span>Download</span>
+                                </button>
+                                <button onClick={isAutoplayActive ? stopAutoplay : startAutoplay} aria-label="Toggle Autoplay" className="glass-button bg-white/20 backdrop-blur-md text-white font-semibold rounded-full flex items-center gap-2 px-4 py-3 border border-white/30 shadow-lg">
+                                    {isAutoplayActive ? (
+                                        <React.Fragment>
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" /></svg>
+                                            <span className="text-sm hidden sm:inline">Pause</span>
+                                        </React.Fragment>
+                                    ) : (
+                                        <React.Fragment>
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                                            <span className="text-sm hidden sm:inline">Auto</span>
+                                        </React.Fragment>
+                                    )}
+                                </button>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <div className="text-white text-sm font-medium bg-black/40 px-3 py-2 rounded-full backdrop-blur-sm">
+                                    <span>{currentIndex + 1}</span> / <span>{HERO_PRODUCTS.length}</span>
+                                </div>
+                                <button onClick={() => { stopAutoplay(); updateSlider(-1); }} aria-label="Previous Image" className="glass-button w-10 h-10 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white hover:bg-lime-500/80 hover:scale-110">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                                </button>
+                                <button onClick={() => { stopAutoplay(); updateSlider(1); }} aria-label="Next Image" className="glass-button w-10 h-10 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white hover:bg-lime-500/80 hover:scale-110">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div ref={progressBarRef} className="progress-bar"></div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
+                        {HERO_PRODUCTS.map((p, index) => (
+                            <div
+                                key={index}
+                                className={`preview-card rounded-2xl shadow-lg relative min-h-[80px] sm:min-h-[120px] overflow-hidden cursor-pointer border-2 ${index === currentIndex ? 'active border-lime-400' : 'border-transparent'}`}
+                                style={{ backgroundImage: `url('${p.url}')` }}
+                                onClick={() => handlePreviewClick(index)}
+                            >
+                                <div className={`absolute inset-0 transition-all duration-300 ${index === currentIndex ? 'bg-black/20' : 'bg-black/40'}`}></div>
+                            </div>
+                        ))}
+                    </div>
+                </React.Fragment>
+            );
+        };
+
+        // --- From components/ToastStack.tsx ---
+        const ToastStack = ({ id, users }) => {
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const intervalRef = useRef(null);
+            const totalToasts = users.length;
+
+            const getToastClass = (index) => {
+                const activeIndex = currentIndex;
+                const nextIndex = (currentIndex + 1) % totalToasts;
+                const upcomingIndex = (currentIndex + 2) % totalToasts;
+
+                if (index === activeIndex) return 'active';
+                if (index === nextIndex) return 'next';
+                if (index === upcomingIndex) return 'upcoming';
+                return '';
+            };
+
+            const cycleToasts = useCallback(() => {
+                setCurrentIndex(prevIndex => (prevIndex + 1) % totalToasts);
+            }, [totalToasts]);
+
+            const pauseCycle = useCallback(() => {
+                if (intervalRef.current) {
+                    clearInterval(intervalRef.current);
+                }
+            }, []);
+
+            const resumeCycle = useCallback(() => {
+                pauseCycle();
+                intervalRef.current = window.setInterval(cycleToasts, 2500);
+            }, [pauseCycle, cycleToasts]);
+            
+            useEffect(() => {
+                resumeCycle();
+                return () => pauseCycle();
+            }, [resumeCycle, pauseCycle]);
+
+            const navigate = (direction) => {
+                pauseCycle();
+                setCurrentIndex(prev => (prev + direction + totalToasts) % totalToasts);
+                setTimeout(resumeCycle, 1000);
+            };
+
+            return (
+                <section className="w-full flex flex-col items-center justify-center">
+                    <div
+                        id={id}
+                        className="toast-wrapper relative w-full max-w-md mx-auto"
+                        tabIndex={0}
+                        onMouseEnter={pauseCycle}
+                        onMouseLeave={resumeCycle}
+                        onFocus={pauseCycle}
+                        onBlur={resumeCycle}
+                    >
+                        <div className="absolute inset-y-0 left-0 right-0 flex justify-between items-center z-50 pointer-events-none">
+                            <button aria-label="Previous Notification" className="nav-btn prev-toast-btn -ml-6" onClick={() => navigate(-1)}>
+                                <i className="fas fa-chevron-left"></i>
+                            </button>
+                            <button aria-label="Next Notification" className="nav-btn next-toast-btn -mr-6" onClick={() => navigate(1)}>
+                                <i className="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        {users.map((user, index) => (
+                            <div
+                                key={user.id + index}
+                                role="listitem"
+                                tabIndex={-1}
+                                className={`toast-item rounded-2xl flex items-center p-4 justify-between ${getToastClass(index)}`}
+                            >
+                                <div className="flex items-center gap-4">
+                                    <img
+                                        src={user.img}
+                                        alt={user.name}
+                                        className={`w-16 h-16 rounded-lg object-cover border ${user.borderColor}`}
+                                    />
+                                    <h6 className="text-xl font-bold">{user.name}</h6>
+                                </div>
+                                <div className="text-lg font-semibold text-gray-400">{user.id}</div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            );
+        };
+
+        // --- From components/NeonTagButtons.tsx ---
+        const NeonTagButtons = () => {
+            const BUTTON_TAGS = [
+                'Mobile Wallpaper', 'Live Wallpaper', 'Themes/Skins', 'A Must Wallpaper', 
+                'Popular Wallpaper', 'Random', 'Collection', 'Most Downloaded', 
+                'Trending', 'Featured'
+            ];
+
+            const NEON_COLORS = [
+                '#39FF14', '#FF1D8E', '#1B9FFF', '#FFD300', '#FF4500', 
+                '#9D00FF', '#00FFFF', '#FF6EFF', '#ADFF2F', '#FF00FF'
+            ];
+
+            const lightenColor = (hex, percent) => {
+                hex = hex.replace(/^\s*#|\s*$/g, '');
+                if (hex.length === 3) {
+                    hex = hex.replace(/(.)/g, '$1$1');
+                }
+                const r = parseInt(hex.substring(0, 2), 16);
+                const g = parseInt(hex.substring(2, 4), 16);
+                const b = parseInt(hex.substring(4, 6), 16);
+
+                const newR = Math.min(255, Math.floor(r * (100 + percent) / 100));
+                const newG = Math.min(255, Math.floor(g * (100 + percent) / 100));
+                const newB = Math.min(255, Math.floor(b * (100 + percent) / 100));
+
+                return `#${('00' + newR.toString(16)).slice(-2)}${('00' + newG.toString(16)).slice(-2)}${('00' + newB.toString(16)).slice(-2)}`;
+            };
+
+            return (
+                <div className="grid grid-cols-2 gap-2 content-start">
+                    {BUTTON_TAGS.map((tag, i) => {
+                        const color = NEON_COLORS[i % NEON_COLORS.length];
+                        const lightColor = lightenColor(color, 40);
+                        const customStyles = {
+                            '--neon-border-color': color,
+                            '--neon-border-color-light': lightColor,
+                            '--btn-index': i,
+                        };
+
+                        return (
+                            <button key={tag} className="neon-glass-btn" style={customStyles}>
+                                {tag}
+                            </button>
+                        );
+                    })}
+                </div>
+            );
+        };
+
+        // --- From components/CategoryPills.tsx ---
+        const CategoryPills = ({ categories }) => {
+            const [selectedIndex, setSelectedIndex] = useState(0);
+
+            const handleSelect = (index, e) => {
+                if (selectedIndex === index) return;
+                setSelectedIndex(index);
+
+                const pill = e.currentTarget;
+                const ripple = document.createElement('span');
+                ripple.className = 'pill-ripple';
+
+                const rect = pill.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                ripple.style.left = `${x - 30}px`;
+                ripple.style.top = `${y - 28}px`;
+
+                pill.querySelectorAll('.pill-ripple').forEach(r => r.remove());
+                pill.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 480);
+            };
+
+            return (
+                <div role="radiogroup" aria-label="Category Selector" className="category-grid grid grid-cols-3 gap-2 h-full">
+                    {categories.map((cat, idx) => (
+                        <button
+                            key={cat.name}
+                            type="button"
+                            className={`category-pill ${idx === selectedIndex ? 'selected' : ''}`}
+                            style={{ backgroundImage: `url('${cat.img}')` }}
+                            role="radio"
+                            aria-label={cat.name}
+                            aria-checked={idx === selectedIndex}
+                            tabIndex={idx === selectedIndex ? 0 : -1}
+                            onClick={(e) => handleSelect(idx, e)}
+                        >
+                            <span className="category-pill-text">{cat.name}</span>
+                        </button>
+                    ))}
+                </div>
+            );
+        };
+
+        // --- From components/Sidebar.tsx ---
+        const Sidebar = () => {
+            return (
+                <div className="flex flex-col space-y-4">
+                    <div className="dark-glass-card rounded-3xl shadow-xl border border-white/10 flex flex-col justify-center p-6 gap-4 min-h-[290px] interactive-card">
+                        <ToastStack id="toast-stack-1" users={TOAST_USERS_1} />
+                        <ToastStack id="toast-stack-2" users={TOAST_USERS_2} />
+                    </div>
+                    <div className="dark-glass-card rounded-3xl shadow-xl p-6 relative min-h-[220px] interactive-card border border-white/10">
+                        <NeonTagButtons />
+                    </div>
+                    <div className="dark-glass-card rounded-3xl shadow-xl p-4 interactive-card border border-white/10 flex-grow">
+                        <CategoryPills categories={CATEGORIES} />
+                    </div>
+                </div>
+            );
+        };
+
+        // --- From components/CategoryWidgets.tsx ---
+        const CategoryWidgets = () => {
+            const WIDGETS = [
+                { label: 'Anime', glow: 'rgba(163,230,53,0.17)', img: 'https://i.ibb.co/RpQrYWM/GOJO-Wallpaper.jpg', emoji: '🎬', focusColor: 'lime-400', animationDelay: '1s' },
+                { label: 'Games', glow: 'rgba(139,92,246,0.18)', img: 'https://i.ibb.co/wFb4YgK/3af71d88-6f40-427e-a3a8-54d73f76593a.jpg', emoji: '🎮', focusColor: 'violet-400', animationDelay: '1.11s' },
+                { label: 'Cars', glow: 'rgba(59,130,246,0.15)', img: 'https://i.ibb.co/DDrqVd9/download-1.jpg', emoji: '🏎️', focusColor: 'blue-400', animationDelay: '1.22s' },
+                { label: 'Landscape', glow: 'rgba(34,197,94,0.15)', img: 'https://i.ibb.co/s9sH3Cr/download-8.jpg', emoji: '🏞️', focusColor: 'green-400', animationDelay: '1.33s' },
+                { label: 'AI Art', glow: 'rgba(236,72,153,0.17)', img: 'https://i.ibb.co/60gLJXt/Ai-Artwork-2.jpg', emoji: '🤖', focusColor: 'pink-400', animationDelay: '1.44s' },
+            ];
+
+            return (
+                <section className="w-full widget-section">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+                        {WIDGETS.map(widget => {
+                            const customStyles = {
+                                '--glow': widget.glow,
+                                animation: `widgetIn ${widget.animationDelay} cubic-bezier(.18,1.6,.31,1) forwards`
+                            };
+                            return (
+                                <div
+                                    key={widget.label}
+                                    tabIndex={0}
+                                    className={`widget-card relative aspect-video rounded-2xl overflow-hidden cursor-pointer group shadow-xl border-2 border-transparent transition-all duration-300 focus:border-${widget.focusColor} animated-widget`}
+                                    aria-label={`${widget.label} Category`}
+                                    style={customStyles}
+                                >
+                                    <img
+                                        src={widget.img}
+                                        alt={widget.label}
+                                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-focus:scale-110"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                    <div className="absolute inset-0 bg-black/60 group-hover:bg-black/25 transition-colors z-10" />
+                                    <div className="absolute inset-0 pointer-events-none z-20" style={{ background: `radial-gradient(circle at 20% 80%, var(--glow), transparent 70%)`, mixBlendMode: 'screen' }} />
+                                    <div className={`absolute inset-0 rounded-2xl border-2 border-${widget.focusColor} opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity duration-300 pointer-events-none z-20`} />
+                                    <span className="absolute right-4 top-4 bg-white/20 text-lime-400 rounded-full shadow-lg px-2 py-1 font-bold text-lg z-30 backdrop-blur-xl icon-parallax">{widget.emoji}</span>
+                                    <h3 className={`absolute bottom-3 left-4 font-display text-xl font-extrabold gradient-text z-30 transition-all duration-500 group-hover:text-${widget.focusColor} group-focus:text-${widget.focusColor}`}>{widget.label}</h3>
+                                </div>
+                            )
+                        })}
+                    </div>
+                </section>
+            );
+        };
+
+        // --- From components/FeaturedSection.tsx ---
+        const FeaturedSection = () => {
+            const TOP_WALLPAPERS = [
+                { img: "https://i.ibb.co/VppzjN6/45a9246f-8007-4eac-9125-9a7769578163.jpg", emoji: "🎃", title: "Luffy Gear 5 Animated", res: "1920x1080" },
+                { img: "https://i.ibb.co/RpQrYWM/GOJO-Wallpaper.jpg", emoji: "🐸", title: "Gojo Satoru (4K Quality)", res: "3840x2160" },
+                { img: "https://i.ibb.co/DDrqVd9/download-1.jpg", emoji: "🎃", title: "Deadpool Movie", res: "1920x1080" },
+                { img: "https://i.ibb.co/0RK9TGS/sololevelingmanhwa-sololevelingedit.jpg", emoji: "🐸", title: "Girl Behind Curtains", res: "3840x2160" },
+            ];
+            const COLLECTIONS = [
+                { emoji: "⚡️", name: "Editor's Picks" },
+                { emoji: "⭐", name: "Must-Haves" },
+                { emoji: "🛡️", name: "Featured" },
+                { emoji: "🏆", name: "Top Wallpapers" },
+            ];
+
+            return (
+                <div className="w-full max-w-screen-2xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div className="glass-background rounded-[50px] shadow-2xl p-6 sm:p-8 border border-white/10">
+                        <h2 className="text-2xl font-black new-section-h2 mb-6 tracking-tight">⭐ TOP LIVE WALLPAPERS</h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            {TOP_WALLPAPERS.map((wp, index) => (
+                                <div key={index} className="top-wallpaper-card cursor-pointer">
+                                    <img src={wp.img} alt={wp.title} className="absolute inset-0 w-full h-full object-cover" />
+                                    <div className="absolute inset-0 bg-black/50"></div>
+                                    <div className="relative flex flex-col justify-between h-full p-4">
+                                        <div className="self-start bg-black/40 p-2 rounded-full">{wp.emoji}</div>
+                                        <div className="text-left">
+                                            <h3 className="font-bold text-white text-sm">{wp.title}</h3>
+                                            <span className="text-xs bg-black/50 px-2 py-1 rounded-md text-gray-300">{wp.res}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="glass-background rounded-[50px] shadow-2xl p-6 sm:p-8 border border-white/10">
+                        <h2 className="text-2xl font-black new-section-h2 mb-6 tracking-tight">FEATURED COLLECTIONS</h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            {COLLECTIONS.map((col, index) => (
+                                <button key={index} className="collection-btn p-6 rounded-2xl flex items-center gap-4 text-lg font-bold text-white">
+                                    <span className="text-2xl">{col.emoji}</span>
+                                    <span>{col.name}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- From components/WallpaperCard.tsx (FIXED) ---
+        const WallpaperCard = ({ wallpaper }) => {
+            const cardRef = useRef(null);
+            const videoRef = useRef(null);
+            const [isHovering, setIsHovering] = useState(false);
+            const [isFavorited, setIsFavorited] = useState(() => localStorage.getItem('liked_' + wallpaper.id) === "1");
+
+            const handleMouseMove = (e) => {
+                const card = cardRef.current;
+                if (!card) return;
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                const rotateY = x / 20;
+                const rotateX = -y / 20;
+                card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+            };
+
+            const handleMouseLeave = () => {
+                const card = cardRef.current;
+                if (card) {
+                    card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+                }
+                if (wallpaper.video) {
+                    setIsHovering(false);
+                    videoRef.current?.pause();
+                }
+            };
+            
+            const handleMouseEnter = () => {
+                if (wallpaper.video) {
+                    setIsHovering(true);
+                    videoRef.current?.play().catch(e => console.error("Video play failed:", e));
+                }
+            };
+
+            const createRipple = (e) => {
+                const button = e.currentTarget;
+                const circle = document.createElement("span");
+                const diameter = Math.max(button.clientWidth, button.clientHeight);
+                const radius = diameter / 2;
+                const rect = button.getBoundingClientRect();
+                circle.style.width = circle.style.height = `${diameter}px`;
+                circle.style.left = `${e.clientX - (rect.left + radius)}px`;
+                circle.style.top = `${e.clientY - (rect.top + radius)}px`;
+                circle.classList.add("ripple");
+                button.querySelector(".ripple")?.remove();
+                button.appendChild(circle);
+            };
+
+            const handleFavorite = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                createRipple(e);
+
+                setIsFavorited(prev => {
+                    const newState = !prev;
+                    localStorage.setItem('liked_' + wallpaper.id, newState ? "1" : "0");
+                    
+                    const btn = e.currentTarget;
+                    btn.classList.add('favorited-anim');
+                    setTimeout(() => btn.classList.remove('favorited-anim'), 300);
+                    
+                    return newState;
+                });
+            };
+
+            const handleDownload = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                createRipple(e);
+                const link = document.createElement('a');
+                link.href = wallpaper.img;
+                link.download = wallpaper.title.replace(/\s+/g, '_') + '.jpg';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            return (
+                <div
+                    className="card-container"
+                    onMouseMove={handleMouseMove}
+                    onMouseEnter={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
+                >
+                    <div
+                        ref={cardRef}
+                        className={`wallpaper-card card group rounded-2xl shadow-2xl overflow-hidden relative w-full ${isFavorited ? 'favorited' : ''}`}
+                        style={{ aspectRatio: '3 / 4' }}
+                        tabIndex={0}
+                    >
+                        <img 
+                            src={wallpaper.img} 
+                            alt={wallpaper.title} 
+                            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${isHovering ? 'opacity-0' : 'opacity-100'}`}
+                            loading="lazy" 
+                        />
+                        {wallpaper.video && (
+                            /* --- THIS IS THE FIX --- */
+                            <video
+                                ref={videoRef}
+                                loop
+                                muted
+                                playsInline
+                                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${isHovering ? 'opacity-100' : 'opacity-0'}`}
+                            >
+                                <source src={wallpaper.video} type="video/mp4" />
+                            </video>
+                            /* --- END FIX --- */
+                        )}
+                        <div className="absolute bottom-0 left-0 w-full p-5 flex items-center space-x-4 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+                            <button onClick={handleDownload} className="download-btn relative p-2 rounded-full bg-black/30 text-white hover:bg-white hover:text-black transition-colors duration-200 overflow-hidden" title="Download image">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                            </button>
+                            <button onClick={handleFavorite} className={`favorite-btn relative p-2 rounded-full bg-black/30 text-white hover:bg-white hover:text-red-500 transition-colors duration-200 overflow-hidden ${isFavorited ? 'favorited' : ''}`} title="Add to favorites">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: 'radial-gradient(circle, rgba(255, 255, 255, 0.1) 10%, rgba(255, 255, 255, 0) 70%)', boxShadow: 'inset 0 0 20px rgba(0,0,0,0.5)' }} />
+                    </div>
+                </div>
+            );
+        };
+
+        // --- From components/WallpaperGrid.tsx ---
+        const WallpaperGrid = ({ allWallpapers }) => {
+            const [filteredWallpapers, setFilteredWallpapers] = useState([]);
+            const [visibleCount, setVisibleCount] = useState(WALLPAPER_LOAD_SIZE);
+            const [activeFilter, setActiveFilter] = useState('All');
+            const [activeSort, setActiveSort] = useState('Trending');
+
+            const observerRef = useRef(null);
+            const hasMore = visibleCount < filteredWallpapers.length;
+
+            const FILTER_TAGS = ['All', 'Games', 'Anime', 'AI Art', 'Nature', 'Technology', 'Cars', 'Space', 'Music'];
+            const SORT_BUTTONS = ['Trending', 'Popular', 'Newest'];
+
+            useEffect(() => {
+                let wallpapers = [...allWallpapers];
+                if (activeFilter !== 'All') {
+                    wallpapers = wallpapers.filter(wp => wp.category === activeFilter);
+                }
+                switch (activeSort) {
+                    case 'Popular':
+                    case 'Trending':
+                        wallpapers.sort((a, b) => b.likes - a.likes);
+                        break;
+                    case 'Newest':
+                        wallpapers.sort((a, b) => a.id - b.id);
+                        break;
+                }
+                setFilteredWallpapers(wallpapers);
+                setVisibleCount(WALLPAPER_LOAD_SIZE);
+            }, [activeFilter, activeSort, allWallpapers]);
+
+            const handleLoadMore = useCallback(() => {
+                if (hasMore) {
+                    // Add a small delay to simulate network loading and show the spinner
+                    setTimeout(() => {
+                        setVisibleCount(prevCount => prevCount + WALLPAPER_LOAD_SIZE);
+                    }, 500);
+                }
+            }, [hasMore]);
+
+            useEffect(() => {
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        if (entries[0].isIntersecting && hasMore) {
+                            handleLoadMore();
+                        }
+                    },
+                    { threshold: 1.0 }
+                );
+
+                const currentObserverRef = observerRef.current;
+                if (currentObserverRef) {
+                    observer.observe(currentObserverRef);
+                }
+
+                return () => {
+                    if (currentObserverRef) {
+                        observer.unobserve(currentObserverRef);
+                    }
+                };
+            }, [handleLoadMore, hasMore]);
+
+
+            const wallpapersToRender = filteredWallpapers.slice(0, visibleCount);
+
+            return (
+                <section className="max-w-screen-2xl w-full mx-auto py-10 px-4 sm:px-6 lg:px-8 wallpaper-grid-section">
+                    <h2 className="text-3xl font-black gradient-text mb-6 text-center tracking-tight">Latest Live Wallpapers</h2>
+                    <div className="flex flex-wrap justify-between items-center gap-6 border-y border-gray-800 py-6 mb-10">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <span className="text-lg font-black gradient-text tracking-tight mr-2">Search by filters</span>
+                            {FILTER_TAGS.map(tag => (
+                                <button
+                                    key={tag}
+                                    className={`tag px-4 py-2 rounded-full text-sm font-semibold shadow filter-btn glass-button ${activeFilter === tag ? 'active' : ''}`}
+                                    onClick={() => setActiveFilter(tag)}
+                                >{tag}</button>
+                            ))}
+                        </div>
+                        <div className="flex items-center gap-6">
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-bold text-gray-400">Sort by:</span>
+                                <div className="flex items-center gap-2">
+                                    {SORT_BUTTONS.map(sort => (
+                                        <button
+                                            key={sort}
+                                            className={`sort-btn px-3 py-2 text-xs font-bold shadow rounded-md glass-button ${activeSort === sort ? 'active' : ''}`}
+                                            onClick={() => setActiveSort(sort)}
+                                        >{sort}</button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-8">
+                        {wallpapersToRender.map(wp => <WallpaperCard key={wp.id} wallpaper={wp} />)}
+                    </div>
+
+                    <div ref={observerRef} className="h-20 flex justify-center items-center">
+                        {hasMore && (
+                            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-lime-400"></div>
+                        )}
+                    </div>
+                </section>
+            );
+        };
+
+        // --- From components/Footer.tsx ---
+        const Footer = () => {
+            const [year, setYear] = useState(new Date().getFullYear());
+            useEffect(() => {
+                setYear(new Date().getFullYear());
+            }, []);
+            const tags = ['Anime', 'Games', 'AI Art', 'Nature', 'Space', 'Technology'];
+
+            return (
+                <footer className="w-full max-w-screen-2xl mx-auto glass-background rounded-[50px] shadow-2xl p-6 sm:p-8 lg:p-12 border border-white/10 mt-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-8">
+                        <div className="lg:col-span-2">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="w-10 h-10 bg-lime-400 rounded-xl flex items-center justify-center text-gray-900 font-bold text-xl shadow-lg">N</div>
+                                <h1 className="text-2xl font-bold gradient-text">Nitec Studio</h1>
+                            </div>
+                            <p className="text-gray-300 pr-8">Nitec Studio is the ultimate destination for premium live wallpapers and digital art. We empower creators and provide users with stunning, high-performance visuals for their desktops. Explore our curated collections and bring your screen to life.</p>
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-bold text-white mb-4">Popular Tags</h3>
+                            <div className="flex flex-wrap gap-2">
+                                {tags.map(tag => (
+                                    <button key={tag} className="footer-tag px-3 py-1.5 rounded-full text-sm font-semibold shadow border border-transparent text-gray-300">{tag}</button>
+                                ))}
+                            </div>
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-bold text-white mb-4">Connect With Us</h3>
+                            <div className="flex items-center gap-4 mb-4">
+                                <a href="#" className="social-icon text-2xl"><i className="fab fa-twitter"></i></a>
+                                <a href="#" className="social-icon text-2xl"><i className="fab fa-instagram"></i></a>
+                                <a href="#" className="social-icon text-2xl"><i className="fab fa-discord"></i></a>
+                                <a href="#" className="social-icon text-2xl"><i className="fab fa-youtube"></i></a>
+                            </div>
+                            <button className="glass-button w-full bg-white/10 backdrop-blur-md text-white font-semibold px-6 py-3 rounded-xl border border-white/20 hover:bg-white/20">Contact Us</button>
+                        </div>
+                    </div>
+                    <div className="border-t border-white/10 pt-6 flex flex-wrap items-center justify-between gap-4 text-gray-400 text-sm">
+                        <p>© {year} Nitec Studio. All Rights Reserved.</p>
+                        <div className="flex items-center gap-6">
+                            <a href="#" className="hover:text-lime-400 transition-colors">Privacy Policy</a>
+                            <a href="#" className="hover:text-lime-400 transition-colors">Disclaimer</a>
+                            <a href="#" className="hover:text-lime-400 transition-colors">Terms of Service</a>
+                        </div>
+                    </div>
+                </footer>
+            );
+        };
+
+        // --- From components/BackToTopButton.tsx ---
+        const BackToTopButton = () => {
+            const [isVisible, setIsVisible] = useState(false);
+
+            useEffect(() => {
+                const toggleVisibility = () => {
+                    if (window.pageYOffset > 100) {
+                        setIsVisible(true);
+                    } else {
+                        setIsVisible(false);
+                    }
+                };
+                window.addEventListener('scroll', toggleVisibility);
+                return () => window.removeEventListener('scroll', toggleVisibility);
+            }, []);
+
+            const scrollToTop = () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            };
+
+            return (
+                <button
+                    id="back-to-top"
+                    aria-label="Back to top"
+                    className={`flex items-center justify-center ${isVisible ? 'active' : ''}`}
+                    onClick={scrollToTop}
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+                    </svg>
+                </button>
+            );
+        };
+
+        // --- From App.tsx ---
+        const App = () => {
+            const parallaxLayerRef = useRef(null);
+            const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+            const [isNavMenuOpen, setIsNavMenuOpen] = useState(false);
+
+            const toggleUserMenu = () => {
+                setIsUserMenuOpen(prev => !prev);
+            };
+
+            const toggleNavMenu = () => {
+                setIsNavMenuOpen(prev => !prev);
+            };
+
+            const generatedWallpapers = useMemo(() => {
+                const wallpapers = [];
+                for (let i = 0; i < TOTAL_WALLPAPERS; i++) {
+                    const item = { ...BASE_WALLPAPER_DATA[i % BASE_WALLPAPER_DATA.length] };
+                    wallpapers.push({
+                        ...item,
+                        title: `${item.title} #${Math.floor(i / BASE_WALLPAPER_DATA.length) + 1}`,
+                        likes: Math.floor(item.likes - (i * 17.5)),
+                        id: i,
+                    });
+                }
+                return wallpapers;
+            }, []);
+
+            return (
+                <div className="bg-gray-900 min-h-screen flex flex-col items-center p-2 sm:p-4 lg:p-6">
+                    <Cursor parallaxTargetRef={parallaxLayerRef} />
+                    <ParticleBackground />
+                    <SideMenu isOpen={isUserMenuOpen} onClose={toggleUserMenu} />
+                    
+                    <div className="w-full max-w-[1800px] mx-auto flex items-start gap-4 mb-8">
+                        <VerticalNavBar onToggleNavMenu={toggleNavMenu} />
+                        <NavMenu isOpen={isNavMenuOpen} />
+                        <div ref={parallaxLayerRef} className="w-full flex-grow glass-background rounded-[50px] shadow-2xl p-4 sm:p-6 border border-white/10 parallax-layer">
+                            <Header onMenuToggle={toggleUserMenu} />
+                            <main className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                                <div className="lg:col-span-3 space-y-4">
+                                    <HeroSlider />
+                                </div>
+                                <div className="lg:col-span-1">
+                                    <Sidebar />
+                                </div>
+                            </main>
+                        </div>
+                    </div>
+
+                    <div className="w-full max-w-screen-2xl mx-auto glass-background rounded-[50px] shadow-2xl p-6 sm:p-8 border border-white/10 mb-8">
+                        <CategoryWidgets />
+                    </div>
+
+                    <FeaturedSection />
+                    
+                    <WallpaperGrid allWallpapers={generatedWallpapers} />
+                    
+                    <Footer />
+                    
+                    <BackToTopButton />
+                </div>
+            );
+        };
+        
+        // --- From index.tsx (entry point) ---
+        const rootElement = document.getElementById('root');
+        if (!rootElement) {
+          throw new Error("Could not find root element to mount to");
+        }
+
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(
+          <React.StrictMode>
+            <App />
+          </React.StrictMode>
+        );
+
+    </script>
+</body>
+</html>
